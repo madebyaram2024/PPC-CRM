@@ -9,7 +9,7 @@ from ..database import Base
 class Customer(Base):
     __tablename__ = "customers"
 
-    id = Column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     company_name = Column(String(255), nullable=False)
     contact_person = Column(String(255), nullable=False)
     email = Column(String(255), nullable=False, unique=True)
@@ -26,8 +26,8 @@ class Customer(Base):
     total_orders_count = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=func.now())
     updated_at = Column(DateTime, nullable=False, default=func.now(), onupdate=func.now())
-    created_by = Column(PG_UUID(as_uuid=True), nullable=True)
-    updated_by = Column(PG_UUID(as_uuid=True), nullable=True)
+    created_by = Column(String, nullable=True)
+    updated_by = Column(String, nullable=True)
 
     # Add check constraint for status
     __table_args__ = (

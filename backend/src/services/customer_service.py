@@ -30,8 +30,9 @@ class CustomerService:
             postal_code=customer_data.postal_code,
             country=customer_data.country,
             notes=customer_data.notes,
-            created_by=user_id,
-            updated_by=user_id
+            status='active',
+            created_by=str(user_id) if user_id else None,
+            updated_by=str(user_id) if user_id else None
             # status defaults to 'active' in the model
             # active_orders_count and total_orders_count default to 0 in the model
             # created_at and updated_at have defaults in the model
@@ -48,7 +49,7 @@ class CustomerService:
 
     def get_customer(self, customer_id: uuid.UUID) -> Optional[Customer]:
         """Get a customer by ID"""
-        return self.db.query(Customer).filter(Customer.id == customer_id).first()
+        return self.db.query(Customer).filter(Customer.id == str(customer_id)).first()
 
     def get_customers(
         self, 
@@ -74,7 +75,7 @@ class CustomerService:
         if status and status != 'all':
             query = query.filter(Customer.status == status)
         
-        # Get total count
+        # Get total count after filtering
         total = query.count()
         
         # Apply pagination
@@ -84,7 +85,7 @@ class CustomerService:
 
     def update_customer(self, customer_id: uuid.UUID, customer_data: CustomerUpdate, user_id: Optional[uuid.UUID] = None) -> Optional[Customer]:
         """Update an existing customer"""
-        db_customer = self.db.query(Customer).filter(Customer.id == customer_id).first()
+        db_customer = self.db.query(Customer).filter(Customer.id == str(customer_id)).first()
         
         if not db_customer:
             return None
@@ -93,7 +94,7 @@ class CustomerService:
         if customer_data.email and customer_data.email != db_customer.email:
             existing_customer = self.db.query(Customer).filter(
                 Customer.email == customer_data.email,
-                Customer.id != customer_id
+                Customer.id != str(customer_id)
             ).first()
             if existing_customer:
                 raise ValueError("A customer with this email already exists")
@@ -102,7 +103,7 @@ class CustomerService:
         for field, value in customer_data.dict(exclude_unset=True).items():
             setattr(db_customer, field, value)
         
-        db_customer.updated_by = user_id
+        db_customer.updated_by = str(user_id) if user_id else None
         
         try:
             self.db.commit()
@@ -114,7 +115,7 @@ class CustomerService:
 
     def archive_customer(self, customer_id: uuid.UUID, user_id: Optional[uuid.UUID] = None) -> bool:
         """Archive a customer by ID"""
-        db_customer = self.db.query(Customer).filter(Customer.id == customer_id).first()
+        db_customer = self.db.query(Customer).filter(Customer.id == str(customer_id)).first()
         
         if not db_customer:
             return False
@@ -124,7 +125,7 @@ class CustomerService:
         # In a real implementation, you'd need to check for active work orders
         
         db_customer.status = "archived"
-        db_customer.updated_by = user_id
+        db_customer.updated_by = str(user_id) if user_id else None
         
         try:
             self.db.commit()
@@ -135,7 +136,7 @@ class CustomerService:
 
     def get_customer_detail(self, customer_id: uuid.UUID):
         """Get detailed customer information including order history"""
-        customer = self.db.query(Customer).filter(Customer.id == customer_id).first()
+        customer = self.db.query(Customer).filter(Customer.id == str(customer_id)).first()
         
         if not customer:
             return None
