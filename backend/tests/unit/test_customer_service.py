@@ -3,8 +3,9 @@ from fastapi.testclient import TestClient
 from unittest.mock import MagicMock, patch
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from ..src.main import app
-from ..src.database import Base
+from src.main import app
+from src.database import Base
+from src.api.v1.customers import get_db
 
 
 @pytest.fixture
@@ -23,7 +24,7 @@ def client():
         finally:
             db.close()
     
-    app.dependency_overrides[app.router.dependencies[0]] = lambda: TestingSessionLocal()
+    app.dependency_overrides[get_db] = override_get_db
     
     with TestClient(app) as test_client:
         yield test_client
@@ -51,7 +52,16 @@ def test_create_customer(client):
         mock_customer.contact_person = customer_data["contact_person"]
         mock_customer.email = customer_data["email"]
         mock_customer.phone = customer_data["phone"]
+        mock_customer.address_line1 = None
+        mock_customer.address_line2 = None
+        mock_customer.city = None
+        mock_customer.state_province = None
+        mock_customer.postal_code = None
+        mock_customer.country = None
+        mock_customer.notes = None
         mock_customer.status = "active"
+        mock_customer.created_by = None
+        mock_customer.updated_by = None
         
         mock_service_instance = MagicMock()
         mock_service_instance.create_customer.return_value = mock_customer
@@ -82,7 +92,17 @@ def test_get_customer_detail(client):
         mock_customer.company_name = "Test Company"
         mock_customer.contact_person = "John Doe"
         mock_customer.email = "john@testcompany.com"
+        mock_customer.phone = None
+        mock_customer.address_line1 = None
+        mock_customer.address_line2 = None
+        mock_customer.city = None
+        mock_customer.state_province = None
+        mock_customer.postal_code = None
+        mock_customer.country = None
+        mock_customer.notes = None
         mock_customer.status = "active"
+        mock_customer.created_by = None
+        mock_customer.updated_by = None
         
         mock_service_instance = MagicMock()
         mock_service_instance.get_customer_detail.return_value = mock_customer

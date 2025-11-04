@@ -371,7 +371,7 @@
 
     <script>
         // API base URL - update this to match your backend server
-        const API_BASE_URL = 'http://localhost:8080/api/v1/customers';
+        const API_BASE_URL = 'http://localhost:8000/api/v1/customers';
         
         // Cache DOM elements
         const mainContent = document.getElementById('mainContent');
@@ -1761,22 +1761,20 @@
         // Handle global search
         function handleGlobalSearch(e) {
             const searchTerm = e.target.value;
-            // For now, just log the search - in a full implementation this would search across all entities
             console.log('Global search:', searchTerm);
-            // In a real implementation, this would search across customers, orders, etc.
-            if (searchTerm.length > 2) {
-                // Could implement search across all entities
-                loadCustomers(searchTerm); // For now, just search customers when on customer screen
-            } else if (searchTerm.length === 0) {
-                loadCustomers(); // Reload all customers when search is cleared
+
+            // If on the customers screen, filter the customer list
+            if (document.getElementById('customerList')) {
+                if (searchTerm.length > 2) {
+                    loadCustomers(searchTerm);
+                } else if (searchTerm.length === 0) {
+                    loadCustomers(); // Reload all customers when search is cleared
+                }
             }
+            // In a full implementation, this would detect the current screen
+            // and search the relevant content.
         }
         
-        // Handle customer search specifically
-        function handleCustomerSearch(e) {
-            const searchTerm = e.target.value;
-            loadCustomers(searchTerm);
-        }
         
         // Tab switching functionality
         function showTab(tabName) {
